@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Results Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f0f2f5;
+    }
+
+    .navbar {
+      background-color: #2c3e50;
+      overflow: hidden;
+    }
+
+    .navbar a, .dropdown-btn {
+      float: left;
+      font-size: 16px;
+      color: white;
+      text-align: center;
+      padding: 14px 20px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .navbar a:hover, .dropdown:hover .dropdown-btn {
+      background-color: #34495e;
+    }
+
+    .dropdown {
+      float: left;
+      overflow: hidden;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #3c3c3c;
+      min-width: 160px;
+      z-index: 1;
+    }
+
+    .dropdown-content a {
+      color: white;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      text-align: left;
+    }
+
+    .dropdown-content a:hover {
+      background-color: #555;
+    }
+
+    .show {
+      display: block;
+    }
+
+    .content {
+      padding: 20px;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+
+    #studentSection {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin: auto;
+    }
+
+    label {
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    input[type="text"] {
+      padding: 8px;
+      margin-bottom: 10px;
+      width: 250px;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin: 5px;
+      cursor: pointer;
+      background-color: #3498db;
+      border: none;
+      color: white;
+      border-radius: 4px;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background-color: #fff;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    th {
+      background-color: #ecf0f1;
+      color: #2c3e50;
+    }
+
+    #sgpa {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #27ae60;
+    }
+
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      flex: 1 1 200px;
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .card h3 {
+      margin: 0;
+      color: #2c3e50;
+      font-size: 18px;
+    }
+
+    .card p {
+      font-size: 24px;
+      color: #3498db;
+      margin-top: 10px;
+    }
+
+    #testSection {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: auto;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+
+    #testSection label {
+      margin-right: 10px;
+      font-weight: bold;
+    }
+
+    #testSection input[type="text"] {
+      padding: 8px;
+      margin-bottom: 10px;
+      width: 200px;
+    }
+
+    #questionsForm table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+    }
+
+    #questionsForm th, #questionsForm td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: center;
+    }
+
+    #questionsForm th {
+      background-color: #f2f2f2;
+    }
+
+    #questionsForm input[type="text"] {
+      width: 95%;
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  <a href="#" onclick="goHome()">Home</a>
+  <div class="dropdown">
+    <div class="dropdown-btn" onclick="toggleLoginDropdown()">Login</div>
+    <div id="loginDropdown" class="dropdown-content">
+      <a href="#" onclick="showStudentLogin()">Student Login</a>
+      <a href="#">Admin Login</a>
+    </div>
+  </div>
+  <a href="#">Registration</a>
+  <a href="#" onclick="showTestForm()">Test</a>
+  <a href="#">Request Page</a>
+</div>
+
+<div class="content">
+
+  <div id="dashboardHome">
+    <div class="title">Welcome to the Student Results Dashboard</div>
+
+    <div class="dashboard">
+      <div class="card">
+        <h3>Total Subjects</h3>
+        <p id="totalSubjects">0</p>
+      </div>
+      <div class="card">
+        <h3>Total Credits</h3>
+        <p id="totalCredits">0</p>
+      </div>
+      <div class="card">
+        <h3>SGPA</h3>
+        <p id="dashboardSGPA">-</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="studentSection">
+    <h2>Results</h2>
+
+    <label for="roll">Roll No:</label>
+    <input type="text" id="roll" placeholder="Enter Roll Number">
+    <button onclick="loadResults()">Submit</button>
+    <button onclick="resetForm()">Reset</button>
+
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Course Code</th>
+          <th>Course Name</th>
+          <th>Grade Points</th>
+          <th>Credits</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div id="sgpa">SGPA: </div>
+  </div>
+
+  <div id="testSection">
+    <h2>Test Form</h2>
+
+    <div style="margin-bottom:15px;">
+      <label>Course Code:</label>
+      <input type="text" id="courseCode" />
+      <label>Course Name:</label>
+      <input type="text" id="courseName" />
+    </div>
+
+    <div style="margin-bottom:15px;">
+      <label>Section:</label>
+      <input type="text" id="section" />
+      <label>Roll Number:</label>
+      <input type="text" id="rollNumber" />
+    </div>
+
+    <div style="margin-bottom:15px;">
+      <label>Year:</label>
+      <input type="text" id="year" />
+      <label>Semester:</label>
+      <input type="text" id="semester" />
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <label>Registration:</label>
+      <input type="text" id="registration" />
+    </div>
+
+    <form id="questionsForm">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:5%;">S.No</th>
+            <th style="width:35%;">Question Name</th>
+            <th style="width:15%;">Option 1</th>
+            <th style="width:15%;">Option 2</th>
+            <th style="width:15%;">Option 3</th>
+            <th style="width:15%;">Option 4</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><input type="text" name="q1Name" value="What is Data Structure?" /></td>
+            <td><input type="radio" name="q1" value="Linear" id="q1o1" /><label for="q1o1">Linear</label></td>
+            <td><input type="radio" name="q1" value="Tree" id="q1o2" /><label for="q1o2">Tree</label></td>
+            <td><input type="radio" name="q1" value="Collection of Data" id="q1o3" /><label for="q1o3">Collection of Data</label></td>
+            <td><input type="radio" name="q1" value="Algorithm" id="q1o4" /><label for="q1o4">Algorithm</label></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><input type="text" name="q2Name" value="Explain Algorithms" /></td>
+            <td><input type="radio" name="q2" value="Stepwise Procedure" id="q2o1" /><label for="q2o1">Stepwise Procedure</label></td>
+            <td><input type="radio" name="q2" value="Data Storage" id="q2o2" /><label for="q2o2">Data Storage</label></td>
+            <td><input type="radio" name="q2" value="Variable" id="q2o3" /><label for="q2o3">Variable</label></td>
+            <td><input type="radio" name="q2" value="Loop" id="q2o4" /><label for="q2o4">Loop</label></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><input type="text" name="q3Name" value="Define Database" /></td>
+            <td><input type="radio" name="q3" value="Software" id="q3o1" /><label for="q3o1">Software</label></td>
+            <td><input type="radio" name="q3" value="Collection of Tables" id="q3o2" /><label for="q3o2">Collection of Tables</label></td>
+            <td><input type="radio" name="q3" value="Data Collection" id="q3o3" /><label for="q3o3">Data Collection</label></td>
+            <td><input type="radio" name="q3" value="Programming Language" id="q3o4" /><label for="q3o4">Programming Language</label></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><input type="text" name="q4Name" value="What is Normalization?" /></td>
+            <td><input type="radio" name="q4" value="Data Redundancy Removal" id="q4o1" /><label for="q4o1">Data Redundancy Removal</label></td>
+            <td><input type="radio" name="q4" value="Data Backup" id="q4o2" /><label for="q4o2">Data Backup</label></td>
+            <td><input type="radio" name="q4" value="Programming" id="q4o3" /><label for="q4o3">Programming</label></td>
+            <td><input type="radio" name="q4" value="Data Input" id="q4o4" /><label for="q4o4">Data Input</label></td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><input type="text" name="q5Name" value="Explain Big O Notation" /></td>
+            <td><input type="radio" name="q5" value="Time Complexity" id="q5o1" /><label for="q5o1">Time Complexity</label></td>
+            <td><input type="radio" name="q5" value="Storage Size" id="q5o2" /><label for="q5o2">Storage Size</label></td>
+            <td><input type="radio" name="q5" value="Programming Syntax" id="q5o3" /><label for="q5o3">Programming Syntax</label></td>
+            <td><input type="radio" name="q5" value="Sorting" id="q5o4" /><label for="q5o4">Sorting</label></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <button type="submit">Submit</button>
+      <button type="button" onclick="resetTestForm()">Reset</button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+  function toggleLoginDropdown() {
+    document.getElementById("loginDropdown").classList.toggle("show");
+  }
+
+  window.onclick = function(event) {
+    if (!event.target.matches('.dropdown-btn')) {
+      var dropdowns = document.getElementsByClassName("dropdown-content");
+      for (var i = 0; i < dropdowns.length; i++) {
+        var openDropdown = dropdowns[i];
+        if (openDropdown.classList.contains('show')) {
+          openDropdown.classList.remove('show');
+        }
+      }
+    }
+  };
+  function showStudentLogin() {
+    alert("Student login form will show here.");
+  }
+  function showTestForm() {
+    document.getElementById('testSection').style.display = 'block';
+    document.getElementById('studentSection').style.display = 'none';
+    document.getElementById('dashboardHome').style.display = 'none';
+  }
+  function goHome() {
+    document.getElementById('dashboardHome').style.display = 'block';
+    document.getElementById('studentSection').style.display = 'none';
+    document.getElementById('testSection').style.display = 'none';
+  }
+  function showStudentSection() {
+    document.getElementById('studentSection').style.display = 'block';
+    document.getElementById('dashboardHome').style.display = 'none';
+    document.getElementById('testSection').style.display = 'none';
+  }
+  function resetForm() {
+    document.getElementById('roll').value = '';
+    const tbody = document.querySelector('#resultsTable tbody');
+    tbody.innerHTML = '';
+    document.getElementById('sgpa').textContent = 'SGPA: ';
+  }
+  function loadResults() {
+    const roll = document.getElementById('roll').value.trim();
+    if (!roll) {
+      alert('Please enter Roll Number');
+      return;
+    }
+    const data = [
+      {code: 'CS101', name: 'Data Structures', gradePoints: 8, credits: 4},
+      {code: 'CS102', name: 'Algorithms', gradePoints: 7, credits: 3},
+      {code: 'CS103', name: 'Databases', gradePoints: 9, credits: 3}
+    ];
+
+    const tbody = document.querySelector('#resultsTable tbody');
+    tbody.innerHTML = '';
+
+    let totalPoints = 0, totalCredits = 0;
+    data.forEach((item, index) => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${item.code}</td>
+        <td>${item.name}</td>
+        <td>${item.gradePoints}</td>
+        <td>${item.credits}</td>
+      `;
+      tbody.appendChild(row);
+      totalPoints += item.gradePoints * item.credits;
+      totalCredits += item.credits;
+    });
+
+    const sgpa = totalPoints / totalCredits;
+    document.getElementById('sgpa').textContent = 'SGPA: ' + sgpa.toFixed(2);
+  }
+  function resetTestForm() {
+    document.getElementById('courseCode').value = '';
+    document.getElementById('courseName').value = '';
+    document.getElementById('section').value = '';
+    document.getElementById('rollNumber').value = '';
+    document.getElementById('year').value = '';
+    document.getElementById('semester').value = '';
+    document.getElementById('registration').value = '';
+
+    const radios = document.querySelectorAll('#questionsForm input[type="radio"]');
+    radios.forEach(radio => {
+      radio.checked = false;
+      if (radio.nextElementSibling) {
+        radio.nextElementSibling.style.color = '';
+        radio.nextElementSibling.style.fontWeight = '';
+      }
+    });
+  }
+  const correctAnswers = {
+    q1: "Collection of Data",
+    q2: "Stepwise Procedure",
+    q3: "Collection of Tables",
+    q4: "Data Redundancy Removal",
+    q5: "Time Complexity"
+  };
+  function highlightAnswer(questionName, selectedValue) {
+    const radios = document.querySelectorAll(input[name="${questionName}"]);
+    radios.forEach(radio => {
+      const label = radio.nextElementSibling;
+      if (radio.value === selectedValue) {
+        if (selectedValue === correctAnswers[questionName]) {
+          label.style.color = "green";
+          label.style.fontWeight = "bold";
+        } else {
+          label.style.color = "red";
+          label.style.fontWeight = "bold";
+        }
+      } else {
+        label.style.color = "";
+        label.style.fontWeight = "";
+      }
+    });
+  }
+  document.querySelectorAll('#questionsForm input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', e => {
+      highlightAnswer(e.target.name, e.target.value);
+    });
+  });
+  document.getElementById("questionsForm").addEventListener("submit", e => {
+    e.preventDefault();
+
+    const totalQuestions = Object.keys(correctAnswers).length;
+    let correctCount = 0;
+
+    for (const q in correctAnswers) {
+      const selected = document.querySelector(input[name="${q}"]:checked);
+      if (selected && selected.value === correctAnswers[q]) {
+        correctCount++;
+      }
+    }
+
+    alert(You answered ${correctCount} out of ${totalQuestions} questions correctly.);
+  });
+  goHome();
+</script>
+
+</body>
+</html>
